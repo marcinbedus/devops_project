@@ -44,3 +44,22 @@ db_monitor        (stale, back_net)
 ```
 
 Z hosta dostępny jest tylko Nginx na porcie 8080. Aplikacja i baza nie wystawiają portów. Nginx nie widzi bazy.
+
+## CI i CD
+
+- CI: https://github.com/marcinbedus/devops_project/actions/runs/52512537738
+- CD: https://github.com/marcinbedus/devops_project/actions/runs/52512992248
+
+CD działa na runnerze GitHuba, bez self-hosted runnera. Start: ręcznie albo tag `v*`.
+Pobiera obraz z GHCR, uruchamia stos, sprawdza `/health` i zatrzymuje kontenery.
+
+## Azure
+
+Aplikacja nie działa w Azure. Bicep tworzy grupę zasobów i pusty rejestr ACR.
+Komendy są w `infra/README.md`.
+
+Wynik wdrożenia:
+
+![Wynik wdrożenia Bicep](docs/azure-deployment.png)
+
+Zasoby usunięto po wdrożeniu, żeby nie generować kosztów.
