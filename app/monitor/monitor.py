@@ -67,10 +67,32 @@ def save(result):
     append_line("monitor.log", f"{result['timestamp']} status={result['status']} {details}")
 
 
+def previous_status():
+    try:
+        content = (OUTPUT_DIR / "metrics.json").read_text(encoding="utf-8")
+        return json.loads(content)["status"]
+    except (OSError, ValueError, KeyError):
+        return "ok"
+
+
+def alert(result):
+    if result["status"] == "fail":
+        line = f"{result['timestamp']} ALERT database is down: {result['error']}"
+    else:
+        line = f"{result['timestamp']} RECOVERED database is back"
+    append_line("alerts.log", line)
+
+
 def main():
     interval = int(os.environ.get("MONITOR_INTERVAL", "30"))
+    (OUTPUT_DIR / "alerts.log").touch()
+    status = previous_status()
     while True:
-        save(collect())
+        result = collect()
+        save(result)
+        if result["status"] != status:
+            alert(result)
+            status = result["status"]
         time.sleep(interval)
 
 
