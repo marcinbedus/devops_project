@@ -1,7 +1,10 @@
-from flask import Blueprint, current_app, jsonify
+from decimal import Decimal
+
+from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import text
 
 from .models import Product, db
+from .validation import validate_product
 
 bp = Blueprint("main", __name__)
 
@@ -22,6 +25,20 @@ def health():
 def list_products():
     products = db.session.execute(db.select(Product).order_by(Product.id)).scalars()
     return jsonify([product.to_dict() for product in products])
+
+
+@bp.post("/api/products")
+def create_product():
+    data = request.get_json(silent=True)
+    error = validate_product(data)
+    if error:
+        return jsonify(error=error), 400
+
+    product = Product(name=data["name"].strip(), price=Decimal(str(data["price"])))
+    db.session.add(product)
+    db.session.commit()
+    current_app.logger.info("Dodano produkt id=%s", product.id)
+    return jsonify(product.to_dict()), 201
 
 
 @bp.get(f"/api/products/<int(max={MAX_ID}):product_id>")
