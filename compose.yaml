@@ -5,6 +5,8 @@ services:
       - "8080:80"
     volumes:
       - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - front_net
     depends_on:
       app:
         condition: service_healthy
@@ -19,6 +21,9 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       APP_ENV: ${APP_ENV}
+    networks:
+      - front_net
+      - back_net
     depends_on:
       db:
         condition: service_healthy
@@ -32,12 +37,18 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - db_data:/var/lib/postgresql/data
+    networks:
+      - back_net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 10
     restart: unless-stopped
+
+networks:
+  front_net:
+  back_net:
 
 volumes:
   db_data:
