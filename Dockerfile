@@ -8,6 +8,7 @@ COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/src ./src
+COPY app/migrations ./migrations
 
 
 FROM builder AS test
@@ -31,6 +32,7 @@ RUN useradd --system --uid 10001 --no-create-home appuser
 COPY --from=test /tmp/tests-passed /tmp/tests-passed
 COPY --from=builder /venv /venv
 COPY --from=builder /app/src ./src
+COPY --from=builder /app/migrations ./migrations
 
 USER appuser
 
