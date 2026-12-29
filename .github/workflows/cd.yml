@@ -1,0 +1,58 @@
+name: CD
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Create .env from example
+        run: cp .env.example .env
+
+      - name: Set IMAGE_TAG to short commit SHA
+        run: sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=${GITHUB_SHA::7}/" .env
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull images
+        run: docker compose pull
+
+      - name: Start stack without building
+        run: docker compose up -d --no-build
+
+      - name: Check /health through Nginx
+        run: |
+          for _ in $(seq 1 12); do
+            if curl -fsS http://localhost:8080/health | grep -q '"db":"ok"'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
+      - name: Show container logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Remove containers and volumes
+        if: always()
+        run: docker compose down -v
