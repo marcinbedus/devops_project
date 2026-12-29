@@ -47,6 +47,32 @@ services:
       disable: true
     restart: "no"
 
+  db_monitor:
+    image: ghcr.io/marcinbedus/devops_project:${IMAGE_TAG}
+    pull_policy: never
+    command: ["python", "monitor/monitor.py"]
+    init: true
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB}
+      MONITOR_USER: ${MONITOR_USER}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
+      MONITOR_INTERVAL: ${MONITOR_INTERVAL}
+    volumes:
+      - monitor_output:/app/output
+    networks:
+      - back_net
+    depends_on:
+      migration_runner:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "monitor/monitor.py", "--healthcheck"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
   db:
     image: postgres:16
     environment:
@@ -71,3 +97,4 @@ networks:
 volumes:
   db_data:
   nginx_logs:
+  monitor_output:

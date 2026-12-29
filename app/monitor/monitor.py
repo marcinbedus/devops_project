@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -83,8 +84,17 @@ def alert(result):
     append_line("alerts.log", line)
 
 
+def read_interval():
+    return int(os.environ.get("MONITOR_INTERVAL", "30"))
+
+
+def is_fresh():
+    age = time.time() - (OUTPUT_DIR / "metrics.json").stat().st_mtime
+    return age <= 2 * read_interval()
+
+
 def main():
-    interval = int(os.environ.get("MONITOR_INTERVAL", "30"))
+    interval = read_interval()
     (OUTPUT_DIR / "alerts.log").touch()
     status = previous_status()
     while True:
@@ -97,4 +107,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--healthcheck" in sys.argv:
+        sys.exit(0 if is_fresh() else 1)
     main()
