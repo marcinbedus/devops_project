@@ -5,6 +5,7 @@ from flask import Flask
 
 from .config import load_config
 from .models import db
+from .routes import bp
 
 
 def create_app(overrides=None):
@@ -23,6 +24,7 @@ def create_app(overrides=None):
 
     configure_logging(app.config["APP_ENV"])
     db.init_app(app)
+    app.register_blueprint(bp)
     return app
 
 
