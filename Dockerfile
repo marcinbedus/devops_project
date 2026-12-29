@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/src ./src
 COPY app/migrations ./migrations
+COPY app/monitor ./monitor
 
 
 FROM builder AS test
@@ -27,12 +28,15 @@ ENV PATH=/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-RUN useradd --system --uid 10001 --no-create-home appuser
+RUN useradd --system --uid 10001 --no-create-home appuser \
+    && mkdir /app/output \
+    && chown appuser /app/output
 
 COPY --from=test /tmp/tests-passed /tmp/tests-passed
 COPY --from=builder /venv /venv
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/migrations ./migrations
+COPY --from=builder /app/monitor ./monitor
 
 USER appuser
 
