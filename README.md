@@ -1,6 +1,24 @@
 # Projekt DevOps: Flask + Nginx + PostgreSQL
 
-Aplikacja Flask z bazą PostgreSQL za serwerem Nginx, uruchamiana w Dockerze,
-z CI/CD w GitHub Actions i infrastrukturą w Bicep.
+Aplikacja Flask z bazą PostgreSQL za Nginx, uruchamiana w Dockerze.
 
-Projekt powstaje etapami, każdy etap w osobnym Pull Requeście.
+## Uruchomienie
+
+```
+git clone https://github.com/marcinbedus/devops_project.git
+cd devops_project
+cp .env.example .env
+docker compose up -d --build
+```
+
+Aplikacja: http://localhost:8080
+
+## Sprawdzenie
+
+```
+curl -i http://localhost:8080/health
+docker compose ps -a
+```
+
+`/health` zwraca 200 i `"db": "ok"`.
+`migration_runner` jest w stanie `Exited (0)`, a `db_monitor` w stanie `Up (healthy)`.
