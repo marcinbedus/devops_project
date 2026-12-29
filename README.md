@@ -48,7 +48,7 @@ Z hosta dostępny jest tylko Nginx na porcie 8080. Aplikacja i baza nie wystawia
 ## CI i CD
 
 - CI: https://github.com/marcinbedus/devops_project/actions/runs/52512537738
-- CD: https://github.com/marcinbedus/devops_project/actions/runs/52512992248
+- CD: https://github.com/marcinbedus/devops_project/actions/runs/52514763472
 
 CD działa na runnerze GitHuba, bez self-hosted runnera. Start: ręcznie albo tag `v*`.
 Pobiera obraz z GHCR, uruchamia stos, sprawdza `/health` i zatrzymuje kontenery.
