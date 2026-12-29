@@ -17,10 +17,15 @@ Wymagane jest Azure CLI i zalogowanie (`az login`). Komendy uruchamiaj z katalog
 głównego repozytorium.
 
 ```
-az deployment sub create --location westeurope --template-file infra/main.bicep --parameters infra/parameters.json
+az deployment sub create --location northeurope --template-file infra/main.bicep --parameters infra/parameters.json
 ```
 
 Przy prefiksie `devops` powstaje grupa zasobów `devops-rg`.
+
+Region `northeurope` jest w parametrach i w komendzie, bo `westeurope`
+na tej subskrypcji odrzuca nowych klientów.
+
+Wynik wdrożenia jest w `docs/azure-deployment.png`.
 
 ## Usunięcie zasobów
 
