@@ -36,6 +36,8 @@ services:
     command: ["python", "migrations/migrate.py"]
     environment:
       DATABASE_URL: ${DATABASE_URL}
+      MONITOR_USER: ${MONITOR_USER}
+      MONITOR_PASSWORD: ${MONITOR_PASSWORD}
     networks:
       - back_net
     depends_on:
